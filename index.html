@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mom's Online Store</title>
+    <title>Anuja Goenka</title>
     
     <!-- Google Search Console Verification Tag (Uncomment and replace when ready) -->
     <!-- <meta name="google-site-verification" content="YOUR_GOOGLE_CODE_HERE" /> -->
@@ -303,16 +303,16 @@
 <body class="theme-ribbons">
 
     <header>
-        <div class="logo">Family Business Store</div>
+        <div class="logo">Anuja Goenka</div>
         <div>
             <button class="view-toggle" id="viewToggleBtn" onclick="toggleViewMode()">Switch to Admin View</button>
         </div>
     </header>
 
     <nav>
-        <button class="tab-btn active" onclick="switchTab('ribbons')">Ribbons & Wrappings</button>
-        <button class="tab-btn" onclick="switchTab('casa')">Casa De Vida</button>
-        <button class="tab-btn" onclick="switchTab('timeless')">Timeless Treasures</button>
+        <button class="tab-btn active" onclick="switchTab('ribbons', event)">Ribbons & Wrappings</button>
+        <button class="tab-btn" onclick="switchTab('casa', event)">Casa De Vida</button>
+        <button class="tab-btn" onclick="switchTab('timeless', event)">Timeless Treasures</button>
     </nav>
 
     <main>
@@ -343,7 +343,7 @@
                 </div>
                 <div class="form-group">
                     <label>Media Type:</label>
-                    <select id="mediaType" onchange="toggleMediaInput()">
+                    <select id="mediaType">
                         <option value="image">Image URL</option>
                         <option value="video">Video URL (MP4 link or Direct Web Link)</option>
                     </select>
@@ -383,7 +383,6 @@
             <hr><br>
             
             <!-- FORMSPREE NOTIFICATION FORM -->
-            <!-- REPLACE 'YOUR_FORMSPREE_ENDPOINT' WITH MOM'S FORMSPREE LINK -->
             <form id="orderForm" action="https://formspree.io/f/YOUR_FORMSPREE_ENDPOINT" method="POST" onsubmit="handleOrderSubmit(event)">
                 <h4>Customer Information</h4>
                 <div class="form-group">
@@ -408,46 +407,61 @@
     </div>
 
     <footer>
-        <p>&copy; 2026 Family Business Store | All Rights Reserved</p>
+        <p>&copy; 2026 Anuja Goenka | All Rights Reserved</p>
     </footer>
 
     <script>
-        // INITIAL STATE & SAMPLE DATA
+        // ADMIN PASSWORD (You can change 'admin123' to any password you prefer)
+        const ADMIN_PASSWORD = "admin123";
+
         let currentTab = 'ribbons';
         let isAdminView = false;
         let cart = [];
 
-        let products = [
+        // LOAD PRODUCTS FROM LOCAL STORAGE OR INITIALIZE DEFAULT LIST
+        let products = JSON.parse(localStorage.getItem('storeProducts')) || [
             { id: 1, category: 'ribbons', name: 'Colorful Ribbon Set', price: 12.99, desc: 'Fun craft ribbons for kids crafts and party bags.', type: 'image', url: 'https://picsum.photos/300/200?random=1' },
             { id: 2, category: 'casa', name: 'Ceramic Table Vase', price: 45.00, desc: 'Earthy minimalist home centerpiece.', type: 'image', url: 'https://picsum.photos/300/200?random=2' },
             { id: 3, category: 'timeless', name: 'Gold Pendant Necklace', price: 120.00, desc: 'Elegant 18k gold plated chain.', type: 'image', url: 'https://picsum.photos/300/200?random=3' }
         ];
 
+        function saveProductsToStorage() {
+            localStorage.setItem('storeProducts', JSON.stringify(products));
+        }
+
         // SWITCH CATEGORY TABS
-        function switchTab(tabName) {
+        function switchTab(tabName, evt) {
             currentTab = tabName;
             document.body.className = `theme-${tabName}`;
             
             const buttons = document.querySelectorAll('.tab-btn');
             buttons.forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            if (evt && evt.target) {
+                evt.target.classList.add('active');
+            }
 
             document.getElementById('searchInput').value = '';
             renderProducts();
         }
 
-        // TOGGLE ADMIN / USER VIEW MODE
+        // TOGGLE ADMIN / USER VIEW MODE WITH PASSWORD VERIFICATION
         function toggleViewMode() {
-            isAdminView = !isAdminView;
             const toggleBtn = document.getElementById('viewToggleBtn');
             const adminPanel = document.getElementById('adminPanel');
             const cartBar = document.getElementById('cartBar');
 
-            if (isAdminView) {
-                toggleBtn.innerText = "Switch to User View";
-                adminPanel.style.display = "block";
-                cartBar.style.display = "none";
+            if (!isAdminView) {
+                const userPass = prompt("Enter Admin Password to access admin mode:");
+                if (userPass === ADMIN_PASSWORD) {
+                    isAdminView = true;
+                    toggleBtn.innerText = "Switch to User View";
+                    adminPanel.style.display = "block";
+                    cartBar.style.display = "none";
+                } else if (userPass !== null) {
+                    alert("Incorrect password!");
+                }
             } else {
+                isAdminView = false;
                 toggleBtn.innerText = "Switch to Admin View";
                 adminPanel.style.display = "none";
                 cartBar.style.display = "flex";
@@ -464,7 +478,7 @@
             const filtered = products.filter(p => p.category === currentTab && p.name.toLowerCase().includes(searchTerm));
 
             if (filtered.length === 0) {
-                grid.innerHTML = '<p>No products found in this section.</p>';
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; font-size: 1.1rem;">No products found in this section.</p>';
                 return;
             }
 
@@ -510,6 +524,7 @@
             };
 
             products.push(newProd);
+            saveProductsToStorage();
             alert("Product added successfully!");
             document.getElementById('addProductForm').reset();
             renderProducts();
@@ -518,6 +533,7 @@
         // ADMIN: DELETE PRODUCT
         function deleteProduct(id) {
             products = products.filter(p => p.id !== id);
+            saveProductsToStorage();
             renderProducts();
         }
 
@@ -536,7 +552,7 @@
             let total = 0;
             let orderSummaryText = "";
 
-            cart.forEach((item, index) => {
+            cart.forEach((item) => {
                 total += item.price;
                 orderSummaryText += `- ${item.name} ($${item.price.toFixed(2)})\n`;
                 
@@ -566,7 +582,6 @@
         }
 
         function handleOrderSubmit(e) {
-            // Note: If Formspree endpoint is set, form submits normally and triggers email.
             alert("Order submitted! The seller has been notified and will reach out regarding payment and delivery.");
         }
 
