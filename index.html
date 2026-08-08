@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mom's Online Store</title>
+    
+    <!-- Google Search Console Verification Tag (Uncomment and replace when ready) -->
+    <!-- <meta name="google-site-verification" content="YOUR_GOOGLE_CODE_HERE" /> -->
+
+    <style>
+        /* BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER & NAVIGATION */
+        header {
+            background-color: #1a1a1a;
+            color: #fff;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .view-toggle {
+            background-color: #ff9900;
+            color: #000;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        nav {
+            display: flex;
+            background-color: #2c2c2c;
+            padding: 0.5rem;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        /* TAB THEMES */
+        /* 1. Ribbons & Wrappings - Playful Kids Theme */
+        body.theme-ribbons {
+            background-color: #fff0f5;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+        }
+        body.theme-ribbons nav .tab-btn.active {
+            background-color: #ff69b4;
+            color: white;
+        }
+        body.theme-ribbons .product-card {
+            border: 3px dashed #ff69b4;
+            border-radius: 15px;
+            background: #ffffff;
+        }
+
+        /* 2. Casa De Vida - Earthy Home Decor Theme */
+        body.theme-casa {
+            background-color: #f4f0ea;
+            font-family: 'Georgia', serif;
+        }
+        body.theme-casa nav .tab-btn.active {
+            background-color: #8b5a2b;
+            color: white;
+        }
+        body.theme-casa .product-card {
+            border: 1px solid #d7ccc8;
+            border-radius: 4px;
+            background: #faf8f5;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        /* 3. Timeless Treasures - Elegant Jewelry Theme */
+        body.theme-timeless {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        body.theme-timeless nav .tab-btn.active {
+            background-color: #d4af37;
+            color: #000;
+        }
+        body.theme-timeless .product-card {
+            border: 1px solid #d4af37;
+            border-radius: 8px;
+            background: #1e293b;
+            color: #fff;
+        }
+
+        /* MAIN CONTENT AREA */
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        .search-container {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 500px;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 2px solid #ccc;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        /* PRODUCT GRID */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .media-container {
+            width: 100%;
+            height: 200px;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .media-container img, .media-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2e7d32;
+        }
+
+        body.theme-timeless .product-price {
+            color: #ffd700;
+        }
+
+        .product-desc {
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background-color: #2e7d32;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-delete {
+            background-color: #c62828;
+            color: white;
+            margin-top: 0.5rem;
+            width: 100%;
+        }
+
+        /* ADMIN PANEL & CART MODAL */
+        .panel {
+            background: #ffffff;
+            color: #333;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        /* CART FLOATING BUTTON & SECTION */
+        .cart-bar {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a1a1a;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+
+        .modal-content {
+            background: white;
+            color: #333;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: #1a1a1a;
+            color: #ccc;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body class="theme-ribbons">
+
+    <header>
+        <div class="logo">Family Business Store</div>
+        <div>
+            <button class="view-toggle" id="viewToggleBtn" onclick="toggleViewMode()">Switch to Admin View</button>
+        </div>
+    </header>
+
+    <nav>
+        <button class="tab-btn active" onclick="switchTab('ribbons')">Ribbons & Wrappings</button>
+        <button class="tab-btn" onclick="switchTab('casa')">Casa De Vida</button>
+        <button class="tab-btn" onclick="switchTab('timeless')">Timeless Treasures</button>
+    </nav>
+
+    <main>
+        <!-- ADMIN PANEL (Hidden by default) -->
+        <section id="adminPanel" class="panel" style="display: none;">
+            <h2>Admin Control: Add New Product</h2>
+            <br>
+            <form id="addProductForm" onsubmit="handleAddProduct(event)">
+                <div class="form-group">
+                    <label>Select Category/Tab:</label>
+                    <select id="prodCategory" required>
+                        <option value="ribbons">Ribbons & Wrappings (Kids)</option>
+                        <option value="casa">Casa De Vida (Home Decor)</option>
+                        <option value="timeless">Timeless Treasures (Jewelry)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Product Name:</label>
+                    <input type="text" id="prodName" required placeholder="e.g. Handmade Silk Ribbon / Gold Necklace">
+                </div>
+                <div class="form-group">
+                    <label>Price ($):</label>
+                    <input type="number" step="0.01" id="prodPrice" required placeholder="19.99">
+                </div>
+                <div class="form-group">
+                    <label>Description (Optional):</label>
+                    <textarea id="prodDesc" rows="2" placeholder="Item details..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Media Type:</label>
+                    <select id="mediaType" onchange="toggleMediaInput()">
+                        <option value="image">Image URL</option>
+                        <option value="video">Video URL (MP4 link or Direct Web Link)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Media URL:</label>
+                    <input type="url" id="prodMediaUrl" placeholder="https://example.com/image.jpg" required>
+                </div>
+                <button type="submit" class="btn btn-add">Add Product to Store</button>
+            </form>
+        </section>
+
+        <!-- SEARCH BAR -->
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-bar" placeholder="Search products in this tab..." onkeyup="filterProducts()">
+        </div>
+
+        <!-- PRODUCT GRID -->
+        <section class="product-grid" id="productGrid">
+            <!-- Products render here via JS -->
+        </section>
+    </main>
+
+    <!-- FLOATING CART BUTTON -->
+    <div class="cart-bar" id="cartBar" onclick="openCartModal()" style="display: flex;">
+        🛒 Cart (<span id="cartCount">0</span> items)
+    </div>
+
+    <!-- CART & CHECKOUT MODAL -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <h2>Your Shopping Cart</h2>
+            <br>
+            <div id="cartItemsContainer"></div>
+            <br>
+            <h3>Total: $<span id="cartTotal">0.00</span></h3>
+            <hr><br>
+            
+            <!-- FORMSPREE NOTIFICATION FORM -->
+            <!-- REPLACE 'YOUR_FORMSPREE_ENDPOINT' WITH MOM'S FORMSPREE LINK -->
+            <form id="orderForm" action="https://formspree.io/f/YOUR_FORMSPREE_ENDPOINT" method="POST" onsubmit="handleOrderSubmit(event)">
+                <h4>Customer Information</h4>
+                <div class="form-group">
+                    <input type="text" name="Customer Name" placeholder="Your Full Name" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" name="Customer Email" placeholder="Your Email Address" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" name="Customer Phone" placeholder="Your Phone Number" required>
+                </div>
+                <input type="hidden" name="Order Details" id="orderDataField">
+                
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 1rem;">
+                    *Note: Payment is completed separately. Submitting this order will send a direct notification to the seller, who will contact you with payment details.
+                </p>
+                
+                <button type="submit" class="btn btn-add">Place Order & Notify Seller</button>
+                <button type="button" class="btn btn-delete" onclick="closeCartModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Family Business Store | All Rights Reserved</p>
+    </footer>
+
+    <script>
+        // INITIAL STATE & SAMPLE DATA
+        let currentTab = 'ribbons';
+        let isAdminView = false;
+        let cart = [];
+
+        let products = [
+            { id: 1, category: 'ribbons', name: 'Colorful Ribbon Set', price: 12.99, desc: 'Fun craft ribbons for kids crafts and party bags.', type: 'image', url: 'https://picsum.photos/300/200?random=1' },
+            { id: 2, category: 'casa', name: 'Ceramic Table Vase', price: 45.00, desc: 'Earthy minimalist home centerpiece.', type: 'image', url: 'https://picsum.photos/300/200?random=2' },
+            { id: 3, category: 'timeless', name: 'Gold Pendant Necklace', price: 120.00, desc: 'Elegant 18k gold plated chain.', type: 'image', url: 'https://picsum.photos/300/200?random=3' }
+        ];
+
+        // SWITCH CATEGORY TABS
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.body.className = `theme-${tabName}`;
+            
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('searchInput').value = '';
+            renderProducts();
+        }
+
+        // TOGGLE ADMIN / USER VIEW MODE
+        function toggleViewMode() {
+            isAdminView = !isAdminView;
+            const toggleBtn = document.getElementById('viewToggleBtn');
+            const adminPanel = document.getElementById('adminPanel');
+            const cartBar = document.getElementById('cartBar');
+
+            if (isAdminView) {
+                toggleBtn.innerText = "Switch to User View";
+                adminPanel.style.display = "block";
+                cartBar.style.display = "none";
+            } else {
+                toggleBtn.innerText = "Switch to Admin View";
+                adminPanel.style.display = "none";
+                cartBar.style.display = "flex";
+            }
+            renderProducts();
+        }
+
+        // RENDER PRODUCTS
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => p.category === currentTab && p.name.toLowerCase().includes(searchTerm));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p>No products found in this section.</p>';
+                return;
+            }
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                let mediaHtml = p.type === 'image' 
+                    ? `<img src="${p.url}" alt="${p.name}">` 
+                    : `<video src="${p.url}" controls></video>`;
+
+                let actionButton = isAdminView 
+                    ? `<button class="btn btn-delete" onclick="deleteProduct(${p.id})">Delete Product</button>`
+                    : `<button class="btn btn-add" onclick="addToCart(${p.id})">Add to Cart</button>`;
+
+                card.innerHTML = `
+                    <div class="media-container">${mediaHtml}</div>
+                    <div class="product-title">${p.name}</div>
+                    <div class="product-price">$${p.price.toFixed(2)}</div>
+                    <div class="product-desc">${p.desc || ''}</div>
+                    ${actionButton}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // FILTER SEARCH
+        function filterProducts() {
+            renderProducts();
+        }
+
+        // ADMIN: ADD PRODUCT
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const newProd = {
+                id: Date.now(),
+                category: document.getElementById('prodCategory').value,
+                name: document.getElementById('prodName').value,
+                price: parseFloat(document.getElementById('prodPrice').value),
+                desc: document.getElementById('prodDesc').value,
+                type: document.getElementById('mediaType').value,
+                url: document.getElementById('prodMediaUrl').value
+            };
+
+            products.push(newProd);
+            alert("Product added successfully!");
+            document.getElementById('addProductForm').reset();
+            renderProducts();
+        }
+
+        // ADMIN: DELETE PRODUCT
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            renderProducts();
+        }
+
+        // USER: CART OPERATIONS
+        function addToCart(id) {
+            const item = products.find(p => p.id === id);
+            cart.push(item);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cartCount').innerText = cart.length;
+            const container = document.getElementById('cartItemsContainer');
+            container.innerHTML = '';
+            
+            let total = 0;
+            let orderSummaryText = "";
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                orderSummaryText += `- ${item.name} ($${item.price.toFixed(2)})\n`;
+                
+                const itemRow = document.createElement('div');
+                itemRow.className = 'cart-item';
+                itemRow.innerHTML = `
+                    <span>${item.name}</span>
+                    <span>$${item.price.toFixed(2)}</span>
+                `;
+                container.appendChild(itemRow);
+            });
+
+            document.getElementById('cartTotal').innerText = total.toFixed(2);
+            document.getElementById('orderDataField').value = `Total: $${total.toFixed(2)}\nItems:\n${orderSummaryText}`;
+        }
+
+        function openCartModal() {
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+            document.getElementById('cartModal').style.display = 'flex';
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function handleOrderSubmit(e) {
+            // Note: If Formspree endpoint is set, form submits normally and triggers email.
+            alert("Order submitted! The seller has been notified and will reach out regarding payment and delivery.");
+        }
+
+        // INITIAL RENDER
+        renderProducts();
+    </script>
+</body>
+</html>
